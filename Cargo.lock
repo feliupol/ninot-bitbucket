@@ -369,7 +369,7 @@ dependencies = [
 
 [[package]]
 name = "ninot-bitbucket"
-version = "2026.45.0"
+version = "2026.49.1"
 dependencies = [
  "axum",
  "base64",
@@ -382,7 +382,7 @@ dependencies = [
 
 [[package]]
 name = "ninot-bitbucket-python"
-version = "0.1.0"
+version = "2026.49.1"
 dependencies = [
  "ninot-bitbucket",
  "ninot-common",

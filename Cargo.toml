@@ -4,7 +4,7 @@ resolver = "3"
 
 [package]
 name = "ninot-bitbucket"
-version = "2026.45.0"
+version = "2026.49.1"
 edition = "2024"
 rust-version = "1.88"
 description = "In-memory fake of the Bitbucket Cloud REST API for end-to-end tests"
