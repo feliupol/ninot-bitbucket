@@ -187,13 +187,16 @@ def test_repositories_carry_their_project_and_filter_by_project_key() -> None:
         assert embedded["uuid"] == project.uuid
         assert "links" in embedded
         assert "project" not in client.get("repositories/ws/loose").json()
-        listed = client.get("repositories/ws", params={"q": 'project.key="ALPHA"'}).json()
-        assert [item["slug"] for item in listed["values"]] == ["first", "third"]
-        page = client.get(
-            "repositories/ws", params={"q": 'project.key="ALPHA"', "pagelen": 1}
+        for query in ('project.key="ALPHA"', 'project.key = "ALPHA"'):
+            listed = client.get("repositories/ws", params={"q": query}).json()
+            assert [item["slug"] for item in listed["values"]] == ["first", "third"]
+            page = client.get("repositories/ws", params={"q": query, "pagelen": 1}).json()
+            assert [item["slug"] for item in page["values"]] == ["first"]
+            assert [item["slug"] for item in client.get(page["next"]).json()["values"]] == ["third"]
+        combined = client.get(
+            "repositories/ws", params={"q": 'name ~ "th" AND project.key = "ALPHA"'}
         ).json()
-        assert [item["slug"] for item in page["values"]] == ["first"]
-        assert [item["slug"] for item in client.get(page["next"]).json()["values"]] == ["third"]
+        assert [item["slug"] for item in combined["values"]] == ["third"]
         none = client.get("repositories/ws", params={"q": 'project.key="NOPE"'}).json()
         assert none["values"] == []
         assert client.get("workspaces/ws/projects/ALPHA").json()["has_publicly_visible_repos"]

@@ -662,10 +662,16 @@ fn absolute_page_url(base: &str, query: &BTreeMap<String, String>, page: usize) 
 
 /// Returns one supported `q` expression value.
 fn extract_query<'a>(query: &'a str, key: &str) -> Option<&'a str> {
-    let start = query.find(key)? + key.len();
-    let rest = query[start..].trim_start();
-    let len = rest.find(" AND ").unwrap_or(rest.len());
-    Some(rest[..len].trim())
+    let operator_start = key.find(['=', '~', '>'])?;
+    let (field, operator) = key.split_at(operator_start);
+    query.split(" AND ").find_map(|clause| {
+        clause
+            .trim_start()
+            .strip_prefix(field)?
+            .trim_start()
+            .strip_prefix(operator)
+            .map(str::trim)
+    })
 }
 
 /// Removes a matching pair of double quotes from a query value.
